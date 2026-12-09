@@ -1,5 +1,4 @@
 import logging
-import select
 import threading
 from collections.abc import Callable
 
@@ -92,17 +91,13 @@ class Listener:
             connection.execute(text("LISTEN dramatiq"))
 
             # For the next step we need to unwrap the sqlalchemy
-            # connection facade and get down to the native psycopg2
-            # connection, which is two levels deeper...
-            c = connection.connection.connection
+            # connection facade and get down to the native psycopg
+            # connection.
+            c = connection.connection.driver_connection
 
             while self.running:
-                readable, _, _ = select.select([c], [], [], self.interval)
-                if readable:
-                    # Got some notifications
-                    c.poll()
-                    # There is no payload so just drop the notifications
-                    c.notifies = []
-
+                for _ in c.notifies(timeout=self.interval):
+                    # Got some notifications; no payload so just notify broker.
                     LOG.debug("PG listen notifying broker")
                     self.broker.notify()
+                    break

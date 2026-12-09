@@ -19,7 +19,7 @@ uvicorn[standard]
 # environments.
 aiohttp>=3.14.4
 gunicorn
-psycopg2
+psycopg[c]
 sqlalchemy
 jsonschema
 alembic
