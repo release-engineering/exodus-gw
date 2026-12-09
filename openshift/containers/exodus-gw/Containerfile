@@ -9,7 +9,7 @@ RUN \
     microdnf -y install shadow-utils \
     # Install extra commands needed for build
     && microdnf -y install python3.12 python3.12-devel python3.12-pip gcc make \
-    # Install packages needed for psycopg2 installation
+    # Install packages needed for psycopg installation
     && microdnf -y install postgresql-devel \
     # Ensure packages are up-to-date 
     && microdnf -y update \
